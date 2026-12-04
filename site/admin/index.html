@@ -162,15 +162,22 @@
     </section>
     <section class="panel" data-panel="courses" hidden>
      <div class="panel-heading"><div><h2>إدارة الشهور</h2><p>أنشئ شهرًا جديدًا وتابع الشهور السابقة دون فقدان المدفوعات.</p></div><button type="button" class="outline" id="newCourse">إضافة دورة يدويًا</button></div>
+     <section class="month-create" aria-labelledby="copyNextMonthTitle">
+       <div class="month-create-intro">
+        <strong id="copyNextMonthTitle">نسخ جدول الشهر الحالي</strong>
+        <p id="copyNextMonthNote">ينشئ مسودة للشهر التالي بنفس أيام المحاضرات وأوقاتها وموادها، ويضيف الطلاب النشطين إلى مدفوعات الشهر الجديد.</p>
+       </div>
+       <button type="button" id="copyNextMonthButton" class="primary" aria-describedby="copyNextMonthNote" disabled>نسخ للشهر التالي</button>
+     </section>
      <form id="newMonthForm" class="month-create" aria-label="إنشاء شهر جديد">
        <div class="month-create-intro">
-        <strong>شهر دراسي جديد</strong>
+        <strong>إنشاء شهر بتاريخ تختاره</strong>
         <p>٨ محاضرات يومي السبت والأربعاء، مع نسخ مواعيد ومواد الدروس من الشهر الحالي.</p>
        </div>
        <div class="month-create-fields">
         <label for="newMonthStart">تاريخ أول محاضرة<input type="date" id="newMonthStart" required></label>
-        <label class="month-copy" for="newMonthCopyStudents"><input type="checkbox" id="newMonthCopyStudents" checked> نقل الطلاب النشطين للشهر الجديد</label>
-        <button type="submit" id="createMonthButton" class="primary">إنشاء الشهر كمسودة</button>
+        <label class="month-copy" for="newMonthCopyStudents"><input type="checkbox" id="newMonthCopyStudents" checked> إضافة الطلاب النشطين إلى الشهر الجديد</label>
+        <button type="submit" id="createMonthButton" class="outline">إنشاء الشهر كمسودة</button>
        </div>
        <p class="month-create-note" id="monthCreationNote">سيتبقى الشهر الحالي منشورًا حتى تعتمد الشهر الجديد بنفسك. لن تُنسخ مدفوعات الطلاب أو الدكتور.</p>
       </form>
@@ -261,6 +268,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
 <script src="./report-xlsx.js?v=v28-financial-reports-20261107" defer></script>
 <script src="./backup.js?v=v30-security-backup-20261107" defer></script>
-<script src="./app.js?v=v33-compact-payment-ledger-20261107" defer></script>
+<script src="./app.js?v=20261204-copy-next-month" defer></script>
 </body>
 </html>

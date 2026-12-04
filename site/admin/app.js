@@ -48,6 +48,7 @@ const monthName=(c,overview)=>monthDateLabel(overview?.first_date||c.start_date)
 let monthsOverview=[];
 let coursesLoadVersion=0;
 function setMonthFormDefaults(){
+ $('copyNextMonthButton').disabled=creatingMonth||!state.courses.some(c=>c.is_active);
  const summaries=monthsOverview.filter(x=>x.last_date).sort((a,b)=>b.last_date.localeCompare(a.last_date));
  const last=summaries[0]?.last_date||state.courses.find(x=>x.is_active)?.start_date||today();
  if(!$('newMonthStart').value)$('newMonthStart').value=nextSaturdayAfter(last);
@@ -140,27 +141,40 @@ async function activateMonth(id){
  alertMsg('تم اعتماد '+label+'، والجدول الجديد أصبح ظاهرًا للطلاب. جميع سجلات الشهور السابقة محفوظة.');
 }
 let creatingMonth=false;
-async function createNewMonth(ev){
- ev.preventDefault();
+async function saveMonthDraft(rpc,params){
  if(creatingMonth)return;
- const start=$('newMonthStart').value;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||![3,6].includes(new Date(start+'T12:00:00').getDay()))
-  throw new Error('حدد يوم السبت أو الأربعاء لأول محاضرة.');
- if(!state.courses.length)throw new Error('أنشئ الدورة الأولى أولًا.');
- creatingMonth=true;$('createMonthButton').disabled=true;
+ creatingMonth=true;
+ $('createMonthButton').disabled=true;
+ $('copyNextMonthButton').disabled=true;
  try{
-  const id=await one(db.rpc('create_monthly_course',{
-   p_start_date:start,p_copy_students:$('newMonthCopyStudents').checked
-  }));
+  const id=await one(db.rpc(rpc,params));
   if(!id)throw new Error('لم يتم إنشاء الشهر.');
   closeCourseForms();state.courseId=id;
   $('newMonthStart').value='';
   await loadCourses();
+  const draft=state.courses.find(c=>c.id===id);
   selectTab('lessons');
-  alertMsg('تم تجهيز '+monthDateLabel(start)+' كمسودة بثماني محاضرات. راجع مواد الدروس ومواعيدها، ثم اعتمد الشهر من قسم «الشهور» عندما تصبح جاهزًا. لم تُنقل أي مدفوعات.');
+  alertMsg('تم تجهيز '+monthDateLabel(draft?.start_date)+' كمسودة. يمكنك اعتمادها من قسم «الشهور».');
  }finally{
-  creatingMonth=false;$('createMonthButton').disabled=false;
+  creatingMonth=false;
+  $('createMonthButton').disabled=false;
+  setMonthFormDefaults();
  }
+}
+async function createNewMonth(ev){
+ ev.preventDefault();
+ const start=$('newMonthStart').value;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||![3,6].includes(new Date(start+'T12:00:00').getDay()))
+  throw new Error('حدد يوم السبت أو الأربعاء لأول محاضرة.');
+ if(!state.courses.length)throw new Error('أنشئ الدورة الأولى أولًا.');
+ await saveMonthDraft('create_monthly_course',{
+  p_start_date:start,p_copy_students:$('newMonthCopyStudents').checked
+ });
+}
+async function copyNextMonth(){
+ const current=state.courses.find(c=>c.is_active);
+ if(!current)throw new Error('اعتمد الشهر الحالي أولًا.');
+ await saveMonthDraft('copy_next_monthly_course',{p_course_id:current.id});
 }
 async function loadCourses(){
  const version=++coursesLoadVersion;
@@ -989,6 +1003,7 @@ function init(){
  $('teacherPayoutCancel').addEventListener('click',resetTeacherPayoutForm);
  $('generateStart').value=today();
  $('newMonthForm').addEventListener('submit',ev=>execute(()=>createNewMonth(ev)));
+ $('copyNextMonthButton').addEventListener('click',()=>execute(copyNextMonth));
  $('newMonthStart').addEventListener('change',updateMonthDraftHint);
  $('newMonthCopyStudents').addEventListener('change',updateMonthDraftHint);
  $('reportMonth').addEventListener('change',()=>execute(loadFinancialReport));
